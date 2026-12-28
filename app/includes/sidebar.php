@@ -1,3 +1,11 @@
+<?php
+$isEquipmentPage = basename($_SERVER["SCRIPT_NAME"] ?? "") === "equipment.php";
+$equipmentSectionLink = $isEquipmentPage ? "index.php#equipment" : "#equipment";
+$monitoringLink = $isEquipmentPage ? "index.php#monitoring" : "#monitoring";
+$maintenanceLink = $isEquipmentPage ? "index.php#maintenance" : "#maintenance";
+$faultsLink = $isEquipmentPage ? "index.php#faults" : "#faults";
+?>
+
 <aside class="sidebar" id="sidebar">
 
     <div class="brand">
@@ -12,27 +20,32 @@
 
     <nav class="navigation">
 
-        <a href="index.php" class="nav-item active">
+        <a href="index.php" class="nav-item <?= $isEquipmentPage ? "" : "active" ?>">
             <span class="nav-icon">▦</span>
             Dashboard
         </a>
 
-        <a href="#equipment" class="nav-item">
+        <a href="<?= $equipmentSectionLink ?>" class="nav-item">
             <span class="nav-icon">▣</span>
             Apparecchiature
         </a>
 
-        <a href="#monitoring" class="nav-item">
+        <a href="equipment.php" class="nav-item <?= $isEquipmentPage ? "active" : "" ?>">
+            <span class="nav-icon">✎</span>
+            Gestione apparecchiature
+        </a>
+
+        <a href="<?= $monitoringLink ?>" class="nav-item">
             <span class="nav-icon">⌁</span>
             Monitoraggio
         </a>
 
-        <a href="#maintenance" class="nav-item">
+        <a href="<?= $maintenanceLink ?>" class="nav-item">
             <span class="nav-icon">⚙</span>
             Manutenzioni
         </a>
 
-        <a href="#faults" class="nav-item">
+        <a href="<?= $faultsLink ?>" class="nav-item">
             <span class="nav-icon">⚠</span>
             Segnalazioni
         </a>
