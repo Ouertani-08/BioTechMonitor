@@ -1,82 +1,113 @@
+
 <?php
 
-// BioTech Monitor
-// Clinical Engineering Management System
+require_once "app/config/database.php";
 
-$equipment = [
-    [
-        "name" => "MRI Scanner",
-        "model" => "MAGNETIC RESONANCE",
-        "serial" => "RM-001",
-        "department" => "Radiology",
-        "status" => "Operational"
-    ],
-    [
-        "name" => "CT Scanner",
-        "model" => "COMPUTED TOMOGRAPHY",
-        "serial" => "CT-002",
-        "department" => "Radiology",
-        "status" => "Attention"
-    ],
-    [
-        "name" => "Ultrasound System",
-        "model" => "DIAGNOSTIC ULTRASOUND",
-        "serial" => "US-003",
-        "department" => "Cardiology",
-        "status" => "Operational"
-    ],
-    [
-        "name" => "Digital X-Ray",
-        "model" => "RADIOGRAPHY SYSTEM",
-        "serial" => "XR-004",
-        "department" => "Radiology",
-        "status" => "Maintenance"
-    ]
+// 1. RECUPERO APPARECCHIATURE, REPARTI E PRODUTTORI
+
+$equipmentQuery = $pdo->query("
+    SELECT
+        e.id,
+        e.asset_code,
+        e.name,
+        e.equipment_type,
+        e.model,
+        e.serial_number,
+        e.status,
+        d.name AS department_name,
+        m.name AS manufacturer_name
+    FROM equipment e
+    LEFT JOIN departments d ON e.department_id = d.id
+    LEFT JOIN manufacturers m ON e.manufacturer_id = m.id
+    ORDER BY e.id ASC
+");
+
+$equipment = $equipmentQuery->fetchAll(PDO::FETCH_ASSOC);
+$escape = static function ($value): string {
+    return htmlspecialchars((string) ($value ?? ""), ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8");
+};
+
+// 2. CALCOLO STATISTICHE
+
+$statusCounts = [
+    "Operational" => 0,
+    "Attention" => 0,
+    "Maintenance" => 0,
+    "Out of Service" => 0,
 ];
 
-$totalEquipment = count($equipment);
-
-$operational = 0;
-$attention = 0;
-$maintenance = 0;
-
 foreach ($equipment as $device) {
+    $status = (string) ($device["status"] ?? "");
 
-    if ($device["status"] === "Operational") {
-        $operational++;
-    }
-
-    if ($device["status"] === "Attention") {
-        $attention++;
-    }
-
-    if ($device["status"] === "Maintenance") {
-        $maintenance++;
+    if (isset($statusCounts[$status])) {
+        $statusCounts[$status]++;
     }
 }
 
-$activities = [
-    [
-        "title" => "MRI Scanner inspection",
-        "description" => "Routine inspection recorded",
-        "time" => "09:30",
-        "type" => "success"
-    ],
-    [
-        "title" => "CT Scanner alert",
-        "description" => "Simulated anomaly detected",
-        "time" => "10:15",
-        "type" => "warning"
-    ],
-    [
-        "title" => "Digital X-Ray maintenance",
-        "description" => "Scheduled maintenance",
-        "time" => "11:00",
-        "type" => "info"
-    ]
+$totalEquipment = count($equipment);
+$operational = $statusCounts["Operational"];
+$attention = $statusCounts["Attention"] + $statusCounts["Out of Service"];
+$maintenance = $statusCounts["Maintenance"];
+
+$statusClasses = [
+    "Operational" => "operational",
+    "Attention" => "attention",
+    "Maintenance" => "maintenance",
+    "Out of Service" => "attention",
 ];
 
+
+// 3. RECUPERO MANUTENZIONI RECENTI
+
+$maintenanceQuery = $pdo->query("
+    SELECT
+        e.name AS equipment_name,
+        m.description,
+        m.status,
+        m.scheduled_date
+    FROM maintenance m
+    INNER JOIN equipment e
+        ON m.equipment_id = e.id
+    ORDER BY m.id DESC
+    LIMIT 5
+");
+$maintenanceRecords = $maintenanceQuery->fetchAll(PDO::FETCH_ASSOC);
+
+
+// 4. PREPARAZIONE ATTIVITÀ
+
+$activities = [];
+
+foreach ($maintenanceRecords as $record) {
+
+    $activities[] = [
+        "title" => $record["equipment_name"],
+        "description" => $record["description"],
+        "time" => $record["scheduled_date"],
+        "type" => $record["status"] === "Completed"
+            ? "success"
+            : ($record["status"] === "Cancelled" ? "warning" : "info")
+    ];
+
+}
+
+foreach ($equipment as &$device) {
+    $device["status_class"] = $statusClasses[$device["status"]] ?? "unknown";
+    $device["details"] = implode(" · ", array_filter(
+        [
+            $device["equipment_type"],
+            $device["model"],
+            $device["manufacturer_name"],
+        ],
+        static function ($value): bool {
+            return $value !== null && $value !== "";
+        }
+    ));
+}
+unset($device);
+
 ?>
+
 
 <!DOCTYPE html>
 <html lang="it">
@@ -261,6 +292,10 @@ $activities = [
                             Maintenance
                         </button>
 
+                        <button class="filter-btn" data-filter="Out of Service">
+                            Out of Service
+                        </button>
+
                     </div>
 
                 </div>
@@ -284,38 +319,38 @@ $activities = [
                             <?php foreach ($equipment as $device): ?>
 
                                 <tr
-                                    data-status="<?= htmlspecialchars($device["status"]) ?>"
+                                    data-status="<?= $escape($device["status"]) ?>"
                                 >
 
                                     <td>
                                         <div class="equipment-name">
 
                                             <strong>
-                                                <?= htmlspecialchars($device["name"]) ?>
+                                                <?= $escape($device["name"]) ?>
                                             </strong>
 
                                             <small>
-                                                <?= htmlspecialchars($device["model"]) ?>
+                                                <?= $escape($device["details"]) ?>
                                             </small>
 
                                         </div>
                                     </td>
 
                                     <td class="serial">
-                                        <?= htmlspecialchars($device["serial"]) ?>
+                                        <?= $escape($device["serial_number"]) ?>
                                     </td>
 
                                     <td>
-                                        <?= htmlspecialchars($device["department"]) ?>
+                                        <?= $escape($device["department_name"]) ?>
                                     </td>
 
                                     <td>
 
-                                        <span class="status-badge <?= strtolower($device["status"]) ?>">
+                                        <span class="status-badge <?= $escape($device["status_class"]) ?>">
 
                                             <span class="status-dot"></span>
 
-                                            <?= htmlspecialchars($device["status"]) ?>
+                                            <?= $escape($device["status"]) ?>
 
                                         </span>
 
@@ -361,7 +396,7 @@ $activities = [
                             <div class="progress-track">
                                 <div
                                     class="progress-fill green"
-                                    style="width: <?= ($operational / $totalEquipment) * 100 ?>%"
+                                    style="width: <?= $totalEquipment > 0 ? ($operational / $totalEquipment) * 100 : 0 ?>%"
                                 ></div>
                             </div>
 
@@ -374,7 +409,7 @@ $activities = [
                             <div class="progress-track">
                                 <div
                                     class="progress-fill orange"
-                                    style="width: <?= ($attention / $totalEquipment) * 100 ?>%"
+                                    style="width: <?= $totalEquipment > 0 ? ($attention / $totalEquipment) * 100 : 0 ?>%"
                                 ></div>
                             </div>
 
@@ -387,7 +422,7 @@ $activities = [
                             <div class="progress-track">
                                 <div
                                     class="progress-fill purple"
-                                    style="width: <?= ($maintenance / $totalEquipment) * 100 ?>%"
+                                    style="width: <?= $totalEquipment > 0 ? ($maintenance / $totalEquipment) * 100 : 0 ?>%"
                                 ></div>
                             </div>
 
@@ -418,32 +453,40 @@ $activities = [
 
                     <div class="activity-list">
 
-                        <?php foreach ($activities as $activity): ?>
+                        <?php if (count($activities) === 0): ?>
 
-                            <div class="activity-item">
+                            <p class="empty-message">No recent maintenance records.</p>
 
-                                <div class="activity-marker <?= $activity["type"] ?>">
+                        <?php else: ?>
+
+                            <?php foreach ($activities as $activity): ?>
+
+                                <div class="activity-item">
+
+                                    <div class="activity-marker <?= $escape($activity["type"]) ?>">
+                                    </div>
+
+                                    <div class="activity-description">
+
+                                        <strong>
+                                            <?= $escape($activity["title"]) ?>
+                                        </strong>
+
+                                        <p>
+                                            <?= $escape($activity["description"]) ?>
+                                        </p>
+
+                                    </div>
+
+                                    <span class="activity-time">
+                                        <?= $escape($activity["time"]) ?>
+                                    </span>
+
                                 </div>
 
-                                <div class="activity-description">
+                            <?php endforeach; ?>
 
-                                    <strong>
-                                        <?= htmlspecialchars($activity["title"]) ?>
-                                    </strong>
-
-                                    <p>
-                                        <?= htmlspecialchars($activity["description"]) ?>
-                                    </p>
-
-                                </div>
-
-                                <span class="activity-time">
-                                    <?= htmlspecialchars($activity["time"]) ?>
-                                </span>
-
-                            </div>
-
-                        <?php endforeach; ?>
+                        <?php endif; ?>
 
                     </div>
 
