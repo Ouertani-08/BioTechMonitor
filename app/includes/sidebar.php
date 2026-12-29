@@ -1,9 +1,15 @@
 <?php
-$isEquipmentPage = basename($_SERVER["SCRIPT_NAME"] ?? "") === "equipment.php";
-$equipmentSectionLink = $isEquipmentPage ? "index.php#equipment" : "#equipment";
-$monitoringLink = $isEquipmentPage ? "index.php#monitoring" : "#monitoring";
-$maintenanceLink = $isEquipmentPage ? "index.php#maintenance" : "#maintenance";
-$faultsLink = $isEquipmentPage ? "index.php#faults" : "#faults";
+$currentPage = basename($_SERVER["SCRIPT_NAME"] ?? "");
+$isEquipmentPage = $currentPage === "equipment.php";
+$isMaintenancePage = $currentPage === "maintenance.php";
+$isFaultsPage = $currentPage === "faults.php";
+$isMonitoringPage = $currentPage === "monitoring.php";
+$isReportsPage = $currentPage === "reports.php";
+$isModulePage = $isEquipmentPage || $isMaintenancePage || $isFaultsPage || $isMonitoringPage || $isReportsPage;
+$equipmentSectionLink = $isModulePage ? "index.php#equipment" : "#equipment";
+$monitoringLink = $isModulePage ? "monitoring.php" : "#monitoring";
+$maintenanceLink = $isModulePage ? "maintenance.php" : "#maintenance";
+$faultsLink = "faults.php";
 ?>
 
 <aside class="sidebar" id="sidebar">
@@ -20,7 +26,7 @@ $faultsLink = $isEquipmentPage ? "index.php#faults" : "#faults";
 
     <nav class="navigation">
 
-        <a href="index.php" class="nav-item <?= $isEquipmentPage ? "" : "active" ?>">
+        <a href="index.php" class="nav-item <?= $isModulePage ? "" : "active" ?>">
             <span class="nav-icon">▦</span>
             Dashboard
         </a>
@@ -35,19 +41,24 @@ $faultsLink = $isEquipmentPage ? "index.php#faults" : "#faults";
             Gestione apparecchiature
         </a>
 
-        <a href="<?= $monitoringLink ?>" class="nav-item">
+        <a href="<?= $monitoringLink ?>" class="nav-item <?= $isMonitoringPage ? "active" : "" ?>">
             <span class="nav-icon">⌁</span>
             Monitoraggio
         </a>
 
-        <a href="<?= $maintenanceLink ?>" class="nav-item">
+        <a href="<?= $maintenanceLink ?>" class="nav-item <?= $isMaintenancePage ? "active" : "" ?>">
             <span class="nav-icon">⚙</span>
             Manutenzioni
         </a>
 
-        <a href="<?= $faultsLink ?>" class="nav-item">
+        <a href="<?= $faultsLink ?>" class="nav-item <?= $isFaultsPage ? "active" : "" ?>">
             <span class="nav-icon">⚠</span>
             Segnalazioni
+        </a>
+
+        <a href="reports.php" class="nav-item <?= $isReportsPage ? "active" : "" ?>">
+            <span class="nav-icon">▤</span>
+            Analytics e report
         </a>
 
     </nav>

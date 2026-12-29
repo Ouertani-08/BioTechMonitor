@@ -40,59 +40,62 @@ const emptyMessage = document.getElementById("emptyMessage");
 
 let currentFilter = "all";
 
+if (searchInput && emptyMessage) {
 
-function filterEquipment() {
+    function filterEquipment() {
 
-    const searchTerm = searchInput.value.toLowerCase();
+        const searchTerm = searchInput.value.toLowerCase();
 
-    let visibleRows = 0;
+        let visibleRows = 0;
 
-    equipmentRows.forEach(row => {
+        equipmentRows.forEach(row => {
 
-        const equipmentText = row.textContent.toLowerCase();
+            const equipmentText = row.textContent.toLowerCase();
 
-        const equipmentStatus = row.dataset.status;
+            const equipmentStatus = row.dataset.status;
 
-        const matchesSearch = equipmentText.includes(searchTerm);
+            const matchesSearch = equipmentText.includes(searchTerm);
 
-        const matchesFilter =
-            currentFilter === "all" ||
-            equipmentStatus === currentFilter;
+            const matchesFilter =
+                currentFilter === "all" ||
+                equipmentStatus === currentFilter;
 
-        const visible = matchesSearch && matchesFilter;
+            const visible = matchesSearch && matchesFilter;
 
-        row.style.display = visible ? "" : "none";
+            row.style.display = visible ? "" : "none";
 
-        if (visible) {
-            visibleRows++;
-        }
+            if (visible) {
+                visibleRows++;
+            }
 
-    });
-
-    emptyMessage.hidden = visibleRows !== 0;
-}
-
-
-searchInput.addEventListener("input", filterEquipment);
-
-
-filterButtons.forEach(button => {
-
-    button.addEventListener("click", () => {
-
-        filterButtons.forEach(btn => {
-            btn.classList.remove("active");
         });
 
-        button.classList.add("active");
+        emptyMessage.hidden = visibleRows !== 0;
+    }
 
-        currentFilter = button.dataset.filter;
 
-        filterEquipment();
+    searchInput.addEventListener("input", filterEquipment);
+
+
+    filterButtons.forEach(button => {
+
+        button.addEventListener("click", () => {
+
+            filterButtons.forEach(btn => {
+                btn.classList.remove("active");
+            });
+
+            button.classList.add("active");
+
+            currentFilter = button.dataset.filter;
+
+            filterEquipment();
+
+        });
 
     });
 
-});
+}
 
 
 // MOBILE SIDEBAR
@@ -101,23 +104,21 @@ const menuToggle = document.getElementById("menuToggle");
 
 const sidebar = document.getElementById("sidebar");
 
-menuToggle.addEventListener("click", () => {
-
-    sidebar.classList.toggle("open");
-
-});
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
 
 
 // CLOSE SIDEBAR AFTER NAVIGATION
 
-document.querySelectorAll(".nav-item").forEach(link => {
-
-    link.addEventListener("click", () => {
-
-        sidebar.classList.remove("open");
-
+if (sidebar) {
+    document.querySelectorAll(".nav-item").forEach(link => {
+        link.addEventListener("click", () => {
+            sidebar.classList.remove("open");
+        });
     });
-
-});
+}
 
 console.log("BioTech Monitor initialized successfully.");

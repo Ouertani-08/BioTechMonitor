@@ -586,6 +586,13 @@ tbody tr:hover {
     padding: 24px;
 }
 
+.management-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    padding: 24px;
+}
+
 .form-field label {
     display: block;
     margin-bottom: 7px;
@@ -595,7 +602,8 @@ tbody tr:hover {
 }
 
 .form-field input,
-.form-field select {
+.form-field select,
+.form-field textarea {
     width: 100%;
     min-height: 39px;
     padding: 9px 11px;
@@ -607,11 +615,22 @@ tbody tr:hover {
 }
 
 .form-field input:focus,
-.form-field select:focus {
+.form-field select:focus,
+.form-field textarea:focus {
     border-color: var(--primary);
 }
 
+.management-form-wide {
+    grid-column: 1 / -1;
+}
+
 .equipment-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    padding: 0 24px 24px;
+}
+
+.management-form-actions {
     display: flex;
     justify-content: flex-end;
     padding: 0 24px 24px;
@@ -692,6 +711,62 @@ tbody tr:hover {
     min-width: 900px;
 }
 
+.management-table {
+    min-width: 1000px;
+}
+
+.table-subtext {
+    display: block;
+    max-width: 280px;
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 10px;
+    white-space: normal;
+}
+
+.record-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 9px;
+    border-radius: 20px;
+    background: var(--primary-light);
+    color: var(--primary);
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.record-status.priority-low {
+    background: #edf2f6;
+    color: #637487;
+}
+
+.record-status.priority-medium {
+    background: #fff3e5;
+    color: var(--orange);
+}
+
+.record-status.priority-high,
+.record-status.priority-critical {
+    background: #fff0ed;
+    color: #bd5145;
+}
+
+.record-status.normal {
+    background: #e8f7f0;
+    color: var(--green);
+}
+
+.record-status.warning {
+    background: #fff3e5;
+    color: var(--orange);
+}
+
+.record-status.anomaly {
+    background: #f0ebf9;
+    color: var(--purple);
+}
+
 .equipment-row-actions {
     display: flex;
     align-items: center;
@@ -747,6 +822,10 @@ tbody tr:hover {
 
 .progress-fill.green {
     background: var(--green);
+}
+
+.progress-fill.blue {
+    background: var(--primary);
 }
 
 .progress-fill.orange {
@@ -916,7 +995,20 @@ tbody tr:hover {
         padding: 18px;
     }
 
+    .management-form-grid {
+        grid-template-columns: 1fr;
+        padding: 18px;
+    }
+
+    .management-form-wide {
+        grid-column: auto;
+    }
+
     .equipment-form-actions {
+        padding: 0 18px 18px;
+    }
+
+    .management-form-actions {
         padding: 0 18px 18px;
     }
 
