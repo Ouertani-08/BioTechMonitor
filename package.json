@@ -1,0 +1,14 @@
+{
+  "name": "biotech-monitor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Browser and simulator tests for the BioTech Monitor demo",
+  "scripts": {
+    "build": "node --check assets/js/app.js",
+    "test": "playwright test",
+    "test:python": "python -B -m unittest discover -s simulator -v"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0"
+  }
+}
