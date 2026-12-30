@@ -57,7 +57,7 @@ npm run test:python
 npm run build
 ```
 
-I test browser usano il database locale già configurato in `app/config/database.php`. Le prove su manutenzioni e guasti aggiornano temporaneamente il primo record e lo ripristinano; apparecchiature e log creati dai test hanno identificatori univoci e vengono rimossi al termine. Non eseguire contemporaneamente operazioni manuali sugli stessi record durante il test.
+I test browser usano il database locale già configurato in `app/config/database.php`. Le prove su manutenzioni e guasti aggiornano temporaneamente il primo record e lo ripristinano; i record creati dai test hanno marcatori univoci e vengono rimossi al termine. Non eseguire contemporaneamente operazioni manuali sugli stessi record durante il test.
 
 ## Struttura dati
 
